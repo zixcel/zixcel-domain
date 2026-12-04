@@ -44,9 +44,12 @@ pub fn inspect(text: &str, domain: &str, now: u64) -> Result<Value> {
                 if expires.is_some() {
                     return Err(error("duplicate_securitytxt_expiry"));
                 }
-                let timestamp = chrono::DateTime::parse_from_rfc3339(value)
-                    .map_err(|_| error("invalid_securitytxt_expiry"))?
-                    .timestamp();
+                let timestamp = time::OffsetDateTime::parse(
+                    value,
+                    &time::format_description::well_known::Rfc3339,
+                )
+                .map_err(|_| error("invalid_securitytxt_expiry"))?
+                .unix_timestamp();
                 if timestamp < 0 || timestamp as u64 <= now {
                     return Err(error("expired_securitytxt"));
                 }
